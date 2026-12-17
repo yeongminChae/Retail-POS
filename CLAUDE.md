@@ -82,6 +82,19 @@ POS_DB_URL="jdbc:sqlite:/절대/경로/PRODUCT_MST" ./gradlew bootRun
 
 코드 주석과 응답 메시지는 한국어로 작성되어 있음.
 
+## 브랜치 규칙
+
+간소화한 Git Flow를 쓴다.
+
+```
+feature ──PR──▶ develop ──(릴리스 시점에 PR)──▶ main
+```
+
+- `main` — 릴리스용. 직접 커밋하지 않고 릴리스할 때만 `develop`에서 PR로 머지한다
+- `develop` — 개발 통합 브랜치. 기능 브랜치의 PR이 모이는 곳
+- 기능 브랜치 — 모듈·기능 단위로 `develop`에서 따고, 끝나면 `develop`으로 PR을 올린다
+- 이력을 남기는 것이 목적이므로 기능 브랜치는 PR로만 머지한다
+
 ## 커밋 규칙
 
 - 형식: `타입(범위): 한국어 요약` (범위는 생략 가능)
