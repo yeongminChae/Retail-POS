@@ -38,4 +38,4 @@ Retail-POS 정리 중 발견 (2026-11-20, Retail-POS `main` `fc282eb` 기준).
   - 성인 상품이 담기면 결제 화면으로 못 넘어가고 직원 호출이 자동으로 켜지며, 직원이 처리할 때까지 화면 고정
 
 ## 다른 레포에 반영할 것
-- Retail-Platform `contracts/기준정보-배포.md` · Retail-ERP: `PRODUCT`에 `adultOnly` 추가 (P06 2장, [pos-grill.md](pos-grill.md) 2-Q1).
+- Retail-Platform `contracts/기준정보-배포.md` · Retail-ERP: `PRODUCT`에 `adultOnly` 추가 (P06 2장, [pos-grill.md](pos-grill.md) 2-Q1). **POS 2단계 시작 전 ERP E05 그릴미 때 한다** (P07 3장 "단계를 시작하기 전에 할 것").
