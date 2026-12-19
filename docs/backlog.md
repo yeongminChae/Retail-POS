@@ -25,7 +25,7 @@ Retail-POS 정리 중 발견 (2026-11-20, Retail-POS `main` `fc282eb` 기준).
 - Retail-POS CLAUDE.md "미완성 부분"의 "`ProductController`의 엔드포인트는 주석 처리됨" → 실제로는 경로(`/api/products`)만 있고 엔드포인트 없음. 상품/메뉴 API 추가 시 갱신.
 
 ## 기존 보류 항목 (Retail-POS `docs/bugfix-plan.md` · `api-change-plan.md`)
-- B12c 성인 인증, B14b 계산원(현재 "테스터" 고정 → ADR-0011), B12d 재고 부족 차단(정책상 허용 → ADR-0010), B17 enum ↔ DB CHECK 불일치, T2 조회 트랜잭션, L5 결제 수단별 저장 정책(카드).
+- ~~B12c 성인 인증~~ → 설계 완료 (P04 2.7, 2026-12-19), B14b 계산원(현재 "테스터" 고정 → ADR-0011), B12d 재고 부족 차단(정책상 허용 → ADR-0010), B17 enum ↔ DB CHECK 불일치, T2 조회 트랜잭션, L5 결제 수단별 저장 정책(카드).
 - `CartResDto` · `CartSummaryResDto` 필드가 현재 동일 (분리 유지 결정). 판매 응답 `storeCd` ↔ 장바구니 `strCd` 키 이름 불일치.
 
 ## 2단계에서 미룬 것
@@ -33,3 +33,9 @@ Retail-POS 정리 중 발견 (2026-11-20, Retail-POS `main` `fc282eb` 기준).
 - 시재 중간 입금 · 출금(회수): 마감 요약 · 대사 범위 확장 (P02 2.2).
 - 충돌 거부된 판매의 새 거래번호 재발번 절차 (P03 1.4). 마감된 날의 마감 요약과 얽힘.
 - 다른 점포 거래 반품 (P05 2.1). 본사 경유 조회 필요.
+- 셀프 계산대의 성인 상품 (P04 2.7 #6, [pos-grill.md](pos-grill.md) 2-Q5). 셀프 계산대를 설계할 때 정한다. 검토할 아이디어:
+  - 셀프 계산대가 근처 POS로 승인 요청을 보내고 POS의 점원이 승인 (직접 통신보다 점포 서버 경유가 나음)
+  - 성인 상품이 담기면 결제 화면으로 못 넘어가고 직원 호출이 자동으로 켜지며, 직원이 처리할 때까지 화면 고정
+
+## 다른 레포에 반영할 것
+- Retail-Platform `contracts/기준정보-배포.md` · Retail-ERP: `PRODUCT`에 `adultOnly` 추가 (P06 2장, [pos-grill.md](pos-grill.md) 2-Q1).

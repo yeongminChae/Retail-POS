@@ -19,6 +19,8 @@
 
 1라운드의 나머지 질문은 2단계 설계에 이미 답이 있었다 ([expansion-notes.md](expansion-notes.md) 7장). 거기서 미결정으로 둔 채널 구분은 Retail-Platform `contracts/기준정보-배포.md`의 기기 유형(`SALES_POS` · `CUSTOMER_SERVICE_POS` · `OPERATIONS_POS` · `SELF_CHECKOUT` · `KIOSK`)으로 알 수 있어 질문에서 뺐다.
 
+> 2·3라운드 결정은 2026-12-19 P04 2.6 #4 · 2.7, P06, backlog.md에 반영했다.
+
 ## 2라운드 — 완료 (2026-12-19)
 
 ### Q1. 성인 전용 여부를 ERP 기준정보에 추가할까?
