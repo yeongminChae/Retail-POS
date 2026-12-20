@@ -89,7 +89,7 @@ Retail-POS/
 | `sale` | `CartController` · `SaleController`, `CartService` · `CheckoutService`, `CartRepository` · `CheckoutRepository`, `CheckoutMapper`, 모델 `cart` · `sale`, Row · `SaleRowMapper`, DTO `cart` · `sale` | **반품(`POST /api/sales/refunds`)도 지금은 여기.** `returns` 분리는 PO6 |
 | `payment` | 모델 `payment`(`Payment` · `CashPayment` · `CommonPaymentData` · `PaymentEnums`), DTO `payment` | 카드 연동(PO5)이 여기 붙는다 |
 | `master` | `ProductController` · `ProductService` · `ProductRepository` · `ProductMapper`, 모델 · DTO `product` | PO2에서 ERP 사본으로 바뀐다 |
-| `common` | `exception` · `web` · `util` + 새 `RequestIdFilter` | |
+| `common` | `exception` · `web` · `util` + 새 `RequestIdFilter`, **거래 키 `CartKey` · `CartInfoReqDto`** | 거래 키는 여러 기능이 쓰므로 `common` (2026-12-20 확정). 장바구니 요청 DTO는 `sale.dto` |
 | (나중) `returns` · `closing` · `outbox` · `auth` · `ops` | — | 해당 단계에서 만든다. 빈 패키지를 미리 만들지 않는다 |
 
 기능 안의 하위 패키지: `controller` · `service` · `repository` · `persistence`(mapper · row · mapping) · `domain` · `dto`. 매퍼 XML은 `resources/mapper/<기능>/`.
@@ -104,7 +104,7 @@ Retail-POS/
 | 4 | 기능 안에서 `controller` → `service` → `repository` → `persistence`. `controller`는 `repository` · `persistence`를 직접 쓰지 않는다 |
 | 5 | 다른 기능의 `persistence` · `repository`는 쓰지 않는다 (다른 기능은 `service`로만) |
 
-기능 간 허용 방향 (**제안**, 기능이 생길 때 표를 고친다):
+기능 간 허용 방향 (**확정 2026-12-20**, 기능이 생길 때 표를 고친다):
 
 | 기능 | 의존해도 되는 기능 |
 |---|---|
@@ -168,3 +168,24 @@ Retail-POS/
 - 기준정보 사본 · 로그인 · 재고 차감 제거 → PO2
 - 금액 BIGINT · `timestamptz` · 새 거래 테이블 · 장바구니 DB → PO3 · PO4
 - Actuator Prometheus · Grafana → PO7. Dockerfile → PO8
+
+## 7. 프로그램 목록
+
+담당: `Claude` · `Codex` · `사용자`. 진행 규칙은 Retail-Platform `docs/impl/S0-설계-인프라.md` 3장, 구현 흐름은 `CLAUDE.md` "구현 흐름과 확인 시점". 시작 조건: S0-04(Codex 호출 절차), S0-11(푸시 전 커밋 처리).
+
+| ID | 작업 | 종류 | 대상 | 담당 | 선행 | 상태 | 커밋 · 비고 |
+|---|---|---|---|---|---|---|---|
+| PO1-01 | 2.7 허용 방향 표 · 거래 키 위치 확정 | 결정 | 이 명세 2.6 · 2.7 | 사용자 | — | 완료 | 2026-12-20 |
+| PO1-02 | 레포 구조 이동 (`pos-server/`, `settings.gradle`, `compose.yml`) | 구조 | 2.1 | Claude | 01 | 보류 | POS 구축 방에 푸시 전 커밋 (S0-11) |
+| PO1-03 | 공개 테스트 4개 | 테스트 | 4장 | Claude | 02 | 보류 | POS 구축 방에 푸시 전 커밋 (S0-11) |
+| PO1-04 | 의존성 교체 (SQLite · Consul 제거, PostgreSQL · Flyway · Testcontainers · ArchUnit, Boot 3.5.9) | 빌드 | `pos-server/build.gradle` | Codex | 02 | 대기 | 2.2 |
+| PO1-05 | 설정 (`application.yml` · `application-test.yml`) | 설정 | 2.3 | Codex | 04 | 대기 | |
+| PO1-06 | Flyway `V1__baseline.sql` · 시드 `afterMigrate.sql` · `setval`, 옛 SQL 삭제 | 스키마 | 2.4 | Codex | 05 | 대기 | |
+| PO1-07 | `useGeneratedKeys` `keyColumn` 소문자 · SQL 방언 확인 | 코드 | `CheckoutMapper.xml` | Codex | 06 | 대기 | 2.5 |
+| PO1-08 | 기능별 패키지 이동 · 매퍼 XML 위치 | 구조 | 2.6 | Codex | 02 | 대기 | 동작 변경 없음 |
+| PO1-09 | `RequestIdFilter` · 로그 패턴 `%X{rid}` | 코드 | `common.web` · `application.yml` | Codex | 05 | 대기 | 2.8 |
+| PO1-10 | 기존 테스트 64개 PostgreSQL에서 통과 (`ConcurrentPosIntegrationTest` 포함) | 테스트 | `pos-server/src/test/…` | Codex | 06 ~ 09 | 대기 | |
+| PO1-11 | `CLAUDE.md` DB · 아키텍처 갱신, `AGENTS.md` 맞추기, `schema-issues.md` 표시 | 문서 | 2.9 | Codex | 10 | 대기 | |
+| PO1-12 | 검증: `./gradlew build`, ArchUnit 0, `grep sqlite` · `consul` 0, 로컬 기동 | 검증 | 3장 완료 기준 | Claude | 10, 11 | 대기 | 결과를 사용자에게 보고 |
+| PO1-13 | eval 보고서 | 문서 | `docs/eval/단계1-뼈대.md` | Claude | 12 | 대기 | S0-07 템플릿 |
+| PO1-14 | PR (`[PO1] 뼈대`) | 운영 | `feature/po1-skeleton` → `develop` | 사용자 | 13 | 대기 | 다음 단계 PO2 프로그램 목록을 이때 만든다 |
