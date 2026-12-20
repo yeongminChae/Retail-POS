@@ -82,28 +82,78 @@ POS_DB_URL="jdbc:sqlite:/절대/경로/PRODUCT_MST" ./gradlew bootRun
 
 코드 주석과 응답 메시지는 한국어로 작성되어 있음.
 
-## 브랜치 규칙
+## 커밋 · 브랜치 · PR 정책
 
-간소화한 Git Flow를 쓴다.
+PAYMENT-SIMULATOR의 커밋 이력(2026-09 ~ 12, 커밋 약 400개 · PR 68개)에서 잘 지켜진 방식을 규칙으로 정했다. Retail-POS · PAYMENT-SIMULATOR가 같은 규칙을 쓴다. 사람 · Claude · Codex 모두 따른다.
 
+### 커밋 메시지
+
+```text
+type(scope): 한국어 요약
+
+- 왜 바꿨는지 (필요할 때만)
+- 설계 근거: 10 2.1, ADR-0051
+
+Step: PA5
+Agent: codex
 ```
-feature ──PR──▶ develop ──(릴리스 시점에 PR)──▶ main
+
+- **제목:** `type(scope): 요약`. 콜론 앞에 공백 없음(`fix(eot) :` ✕), 끝에 마침표 없음, 50자 안팎
+- **요약:** 한국어 명사형. "무엇을 했다"가 아니라 "무엇" (예: `VAN 취소 원장과 기본 취소 처리 구현`, `승인 처리 트랜잭션 분리`)
+- **type**
+
+| type | 쓰는 때 |
+|---|---|
+| `feat` | 기능 추가 · 동작 변경 |
+| `fix` | 버그 수정 |
+| `refactor` | 동작이 같은 구조 변경 |
+| `test` | 테스트만 추가 · 수정 |
+| `docs` | 문서 · 주석만 |
+| `chore` | 설정 · 의존성 · 스크립트 · 실행 설정 |
+| `build` | Gradle 빌드 구성 |
+| `ci` | GitHub Actions |
+| `revert` | `git revert` (기본 메시지 `Revert "..."` 그대로 써도 됨) |
+
+- **scope:** 기능 영역. 생략 가능. 예: `approve` · `cancel` · `reversal` · `inquiry` · `recovery` · `recon` · `outbox` · `card` · `db` · `sale` · `payment` · `master` · `closing`. 단계 번호(PA1 · PO1)는 scope에 쓰지 않고 `Step:` 트레일러와 브랜치에 쓴다
+- **본문:** 필요할 때만, 빈 줄 뒤 `- ` 목록. 설계 근거(문서 장 · ADR)를 적는다
+- **트레일러** (단계 작업에만, eval 집계용)
+  - `Step: PA1` — 단계 ID (Retail-Platform `docs/phase3.md`)
+  - `Agent: codex` / `Agent: claude` — AI가 만든 커밋. **사람이 직접 고친 커밋은 `Agent`를 붙이지 않는다** (eval의 "사람 개입" 수)
+
+### 커밋 단위
+
+- **하나의 커밋 = 하나의 목적.** 리팩토링 · 버그 수정 · 기능 · API 변경을 한 커밋에 섞지 않는다
+- 이력에서 자리 잡은 순서: **`refactor`(자리 만들기) → `feat`(기능) → `test`(검증) → `docs`(주석 · 문서)**. 테스트와 기능을 같은 커밋에 넣지 않는다
+- 각 커밋은 최소한 컴파일된다. PR 전체로는 `./gradlew build`(테스트 포함)가 통과해야 한다
+- `wip`는 푸시하지 않는다. 남겨야 하면 PR 전에 제대로 된 커밋으로 다시 만든다 (이미 푸시한 커밋은 다시 쓰지 않는다)
+- 잘못 머지한 것은 히스토리를 고치지 않고 `git revert`로 되돌린다
+
+### 브랜치
+
+```text
+feature/* · fix/* · refactor/* ─PR→ develop ─(마일스톤마다 PR)→ main
 ```
 
-- `main` — 릴리스용. 직접 커밋하지 않고 릴리스할 때만 `develop`에서 PR로 머지한다
-- `develop` — 개발 통합 브랜치. 기능 브랜치의 PR이 모이는 곳
-- 기능 브랜치 — 모듈·기능 단위로 `develop`에서 따고, 끝나면 `develop`으로 PR을 올린다
-- 이력을 남기는 것이 목적이므로 코드를 바꾼 기능 브랜치는 PR로만 머지한다
-- 문서만 바꾼 경우(`docs` 커밋)는 PR 없이 `develop`에 바로 머지해도 된다
+| 브랜치 | 이름 | 예 |
+|---|---|---|
+| 단계 작업 | `feature/<단계 소문자>-<짧은 이름>` | `feature/pa1-postgres`, `feature/po1-skeleton` |
+| 단계 밖 버그 | `fix/<이름>` | `fix/eot-double-call` |
+| 단계 밖 구조 변경 | `refactor/<이름>` | `refactor/reversal-transaction-split` |
+| 설정 · CI | `chore/<이름>` · `ci/<이름>` | `ci/github-actions-testcontainers` |
+| 문서 | `docs/<이름>` 또는 `develop` 직접 | |
 
-## 커밋 규칙
+- `main` · `develop`에 코드 커밋을 직접 올리지 않는다. **문서만 바꾼 커밋(`docs`)은 `develop`에 바로 올려도 된다**
+- Codex · Claude 세션이 만든 브랜치 이름(`codex/…` · `claude/…`)도 단계 작업이면 위 규칙 이름으로 만든다
 
-- 형식: `타입(범위): 한국어 요약` (범위는 생략 가능)
-- 타입: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `wip`
-- 요약은 한국어 명사형으로 짧게, 끝에 마침표 없음
-  - 예) `test: 바코드 조회 매퍼 테스트 추가`
-  - 예) `docs(db): 스키마 문제점 목록 정리`
-  - 예) `chore: 테스트 프로필 Gradle 설정 정리`
-- 본문이 필요하면 빈 줄 뒤에 `- ` 목록으로 한국어 작성
-- 하나의 커밋에는 하나의 목적만. 리팩토링과 버그 수정, API 변경은 절대 같은 커밋에 섞지 않음
-- 커밋 전에 메시지와 포함 파일을 보여주고 사용자 확인을 받음
+### PR
+
+- 제목: `[단계] 한국어 요약` (예: `[PA1] PostgreSQL 통일 · Recovery 기본 켜기`). 단계 밖이면 커밋 제목 형식
+- 본문: 단계 명세(`docs/impl/…`) 링크, 바뀐 것, 확인한 테스트, 명세와 다르게 한 것
+- **머지 방식: Merge commit** (Squash · Rebase 쓰지 않음). 커밋 단위 이력이 eval 근거다
+- CI 통과 뒤 사용자가 머지한다. AI는 머지하지 않는다
+- `develop` → `main`은 마일스톤(M1 ~ M5, Retail-Platform `docs/phase3.md` 5장)마다 `Merge develop into main: <마일스톤 요약>` PR
+
+### 확인 시점
+
+- 대화형 세션(사람이 보고 있을 때): 커밋 전에 메시지와 포함 파일을 보여 주고 확인을 받는다
+- 단계 작업을 AI가 혼자 진행할 때(Codex 작업 등): 커밋마다 묻지 않고, **PR이 확인 지점**이다. 사용자는 PR에서 커밋 목록을 보고 머지 여부를 정한다
