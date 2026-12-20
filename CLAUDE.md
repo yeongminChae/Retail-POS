@@ -153,7 +153,17 @@ feature/* · fix/* · refactor/* ─PR→ develop ─(마일스톤마다 PR)→ 
 - CI 통과 뒤 사용자가 머지한다. AI는 머지하지 않는다
 - `develop` → `main`은 마일스톤(M1 ~ M5, Retail-Platform `docs/phase3.md` 5장)마다 `Merge develop into main: <마일스톤 요약>` PR
 
-### 확인 시점
+### 구현 흐름과 확인 시점 — Claude가 Codex를 부르고 검증, 사용자가 승인
 
-- 대화형 세션(사람이 보고 있을 때): 커밋 전에 메시지와 포함 파일을 보여 주고 확인을 받는다
-- 단계 작업을 AI가 혼자 진행할 때(Codex 작업 등): 커밋마다 묻지 않고, **PR이 확인 지점**이다. 사용자는 PR에서 커밋 목록을 보고 머지 여부를 정한다
+| 순서 | 누가 | 하는 일 |
+|---|---|---|
+| 1 | Claude | 설계 · 구현할 것을 총정리한다: 단계 명세(`docs/impl/…`)와 Codex 작업 지시 (범위 · 완료 기준) |
+| 2 | Claude → Codex | Codex를 호출한다. **Codex는 작업 트리만 바꾸고 커밋 · 푸시하지 않는다** |
+| 3 | Claude | Codex 결과 diff를 검증한다: 명세 대조, `./gradlew build`, 숨김 테스트, ArchUnit, 리뷰 |
+| 4 | Claude → 사용자 | 검증 결과를 보고한다: 바뀐 파일, 통과 · 실패, 지적 사항, 판정(수정 필요 / 커밋 가능) |
+| 5a | Claude → Codex | 수정할 것이 있으면 지적을 담아 Codex를 **다시 호출**하고 3으로 (재호출 횟수는 eval에 남김) |
+| 5b | Claude | 수정할 것이 없으면 **사용자 확인 뒤** 커밋 (`Agent: codex`) · 푸시 |
+| 6 | 사용자 | PR 생성 · 머지 결정. AI는 머지하지 않는다 |
+
+- AI는 사용자 확인 없이 커밋 · 푸시하지 않는다.
+- Codex 결과를 고치는 것은 Codex 재호출이 원칙이다. 사용자가 직접 고친 커밋은 `Agent` 트레일러 없이 남긴다 (eval의 "사람 개입").
