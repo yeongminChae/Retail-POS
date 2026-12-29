@@ -64,7 +64,7 @@
     <!-- ======================== INSERTS ======================== -->
     <insert id="insertSale"
             parameterType="com.toyproject.pos.sale.persistence.row.SaleRow"
-            useGeneratedKeys="true" keyProperty="saleId" keyColumn="SALE_ID">
+            useGeneratedKeys="true" keyProperty="saleId" keyColumn="sale_id">
         INSERT INTO SALES ( RECEIPT_NO
                           , STORE_CD
                           , POS_NO
@@ -117,14 +117,13 @@
     <!-- PAYMENTS INSERT -->
     <insert id="insertPayment"
             parameterType="com.toyproject.pos.sale.persistence.row.PaymentRow"
-            useGeneratedKeys="true" keyProperty="paymentId" keyColumn="PAYMENT_ID">
-        INSERT INTO PAYMENTS ( PAYMENT_ID
-                             , SALE_ID
+            useGeneratedKeys="true" keyProperty="paymentId" keyColumn="payment_id">
+        INSERT INTO PAYMENTS ( SALE_ID
                              , METHOD
                              , STATUS
                              , AMOUNT_DUE_TO_PAY
                              , APPROVED_AT)
-        VALUES (#{paymentId}, #{saleId}, #{method}, #{status}, #{amountDueToPay}, #{approvedAt})
+        VALUES (#{saleId}, #{method}, #{status}, #{amountDueToPay}, #{approvedAt})
     </insert>
 
     <!-- CASH_PAYMENTS INSERT -->

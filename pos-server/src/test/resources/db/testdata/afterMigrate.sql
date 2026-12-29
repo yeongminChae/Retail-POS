@@ -1,4 +1,4 @@
--- 테스트 시드 데이터 (application-test.yml 의 spring.sql.init 으로 자동 실행)
+-- 테스트 시드 데이터 (Flyway afterMigrate 으로 자동 실행)
 -- 같은 JVM 에서 Spring 컨텍스트가 여러 번 뜨더라도 깨지지 않도록 먼저 비운다 (자식 → 부모 순).
 --
 -- 바코드 규칙: 880000000 + 4자리 일련번호  → 8800000000001 ~ 8800000000010
@@ -39,8 +39,6 @@ INSERT INTO CATEGORY_BRAND (CATEGORY_ID, BRAND_ID) VALUES
     (3, 3);
 
 -- PRODUCT
--- BRAND_ID / CATEGORY_ID 는 운영 DB와 동일하게 TEXT 로 저장 (컬럼 타입이 TEXT)
--- PRICE 는 운영 DB와 동일하게 REAL
 INSERT INTO PRODUCT (PRODUCT_ID, BARCODE, NAME, PRICE, EXPIRY_DATE, IS_ADULT_ONLY, PRODUCT_STATUS,
                      CREATED_AT, UPDATED_AT, BRAND_ID, CATEGORY_ID) VALUES
     ('P001', '8800000000001', '테스트 감자칩',     1500.0, '2026-12-31 00:00:00', 0, 'normal',       '2025-01-01 00:00:00', '2025-01-01 00:00:00', '1', '1'),
@@ -66,3 +64,6 @@ INSERT INTO INVENTORY (PRODUCT_ID, STOCK, CREATED_AT, UPDATED_AT) VALUES
     ('P008', 80,  '2025-01-01 00:00:00', '2025-01-01 00:00:00'),
     ('P009', 90,  '2025-01-01 00:00:00', '2025-01-01 00:00:00'),
     ('P010', 0,   '2025-01-01 00:00:00', '2025-01-01 00:00:00');
+
+SELECT setval(pg_get_serial_sequence('brand', 'brand_id'), MAX(brand_id)) FROM brand;
+SELECT setval(pg_get_serial_sequence('category', 'category_id'), MAX(category_id)) FROM category;

@@ -1,9 +1,11 @@
 package com.toyproject.pos.master.persistence.mapper;
 
 import com.toyproject.pos.master.dto.ProductQueryDto;
+import com.toyproject.pos.support.PostgresTestContainer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
@@ -11,6 +13,7 @@ import java.math.BigDecimal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @ActiveProfiles("test")
 class ProductMapperTest {
 

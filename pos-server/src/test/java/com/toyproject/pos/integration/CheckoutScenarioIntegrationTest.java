@@ -274,15 +274,25 @@ class CheckoutScenarioIntegrationTest extends PosApiTestSupport {
         String refundTranNo = newTranNo();
 
         // 반품만 받은 금액이 음수이므로, 반품의 현금 상세 INSERT 만 실패한다
-        jdbc.execute("CREATE TRIGGER fail_refund_cash BEFORE INSERT ON CASH_PAYMENTS "
-                + "WHEN NEW.AMOUNT_RECEIVED < 0 BEGIN SELECT RAISE(ABORT, 'injected failure'); END");
+        jdbc.execute("""
+                CREATE FUNCTION fail_refund_cash() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    RAISE EXCEPTION 'injected failure';
+                END;
+                $$
+                """);
+        jdbc.execute("""
+                CREATE TRIGGER fail_refund_cash BEFORE INSERT ON CASH_PAYMENTS
+                FOR EACH ROW WHEN (NEW.AMOUNT_RECEIVED < 0) EXECUTE FUNCTION fail_refund_cash()
+                """);
         try {
             // 예상하지 못한 오류는 500 INTERNAL_ERROR, 내부 메시지는 응답에 노출하지 않음
             JsonNode err = error(refund(POS_1, refundTranNo, POS_1, tranNo), 500, "INTERNAL_ERROR");
             assertThat(err.get("detail").asText()).isEqualTo("서버 오류가 발생했습니다.");
-            assertThat(err.toString()).doesNotContain("injected failure").doesNotContain("SQLITE");
+            assertThat(err.toString()).doesNotContain("injected failure").doesNotContain("PSQLException");
         } finally {
-            jdbc.execute("DROP TRIGGER IF EXISTS fail_refund_cash");
+            jdbc.execute("DROP TRIGGER IF EXISTS fail_refund_cash ON CASH_PAYMENTS");
+            jdbc.execute("DROP FUNCTION fail_refund_cash()");
         }
 
         assertThat(countSales(POS_1, refundTranNo)).isZero();

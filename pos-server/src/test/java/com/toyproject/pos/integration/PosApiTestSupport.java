@@ -2,9 +2,11 @@ package com.toyproject.pos.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.toyproject.pos.support.PostgresTestContainer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -24,11 +26,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /**
  * 컨트롤러 API 통합 테스트 공통 지원.
  *
- * <p>장바구니는 싱글톤 빈의 인메모리 맵이고 테스트 DB 파일도 한 번의 Gradle 실행 동안 공유되므로,
+ * <p>장바구니는 싱글톤 빈의 인메모리 맵이고 테스트 DB도 한 번의 Gradle 실행 동안 공유되므로,
  * 테스트끼리 섞이지 않도록 {@link #newTranNo()} 로 매번 고유한 거래번호를 쓴다.
  * 결제 후 커밋 시점(afterCommit) 동작을 그대로 보기 위해 테스트에 {@code @Transactional} 을 붙이지 않는다.</p>
  */
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 abstract class PosApiTestSupport {
@@ -37,7 +40,7 @@ abstract class PosApiTestSupport {
     static final String POS_1 = "01";
     static final String POS_2 = "02";
 
-    // 시드 바코드 (src/test/resources/db/test-data.sql)
+    // 시드 바코드 (src/test/resources/db/testdata/afterMigrate.sql)
     static final String CHIPS = "8800000000001";      // 1500
     static final String CHOCO = "8800000000002";      // 1200
     static final String COOKIE = "8800000000003";     // 2500
