@@ -94,8 +94,7 @@ type(scope): 한국어 요약
 - 왜 바꿨는지 (필요할 때만)
 - 설계 근거: 10 2.1, ADR-0051
 
-Step: PA5
-Agent: codex
+Co-Authored-By: Claude <모델 이름> <noreply@anthropic.com>
 ```
 
 - **제목:** `type(scope): 요약`. 콜론 앞에 공백 없음(`fix(eot) :` ✕), 끝에 마침표 없음, 50자 안팎
@@ -114,11 +113,10 @@ Agent: codex
 | `ci` | GitHub Actions |
 | `revert` | `git revert` (기본 메시지 `Revert "..."` 그대로 써도 됨) |
 
-- **scope:** 기능 영역. 생략 가능. 예: `approve` · `cancel` · `reversal` · `inquiry` · `recovery` · `recon` · `outbox` · `card` · `db` · `sale` · `payment` · `master` · `closing`. 단계 번호(PA1 · PO1)는 scope에 쓰지 않고 `Step:` 트레일러와 브랜치에 쓴다
+- **scope:** 기능 영역. 생략 가능. 예: `approve` · `cancel` · `reversal` · `inquiry` · `recovery` · `recon` · `outbox` · `card` · `db` · `sale` · `payment` · `master` · `closing`. 단계 번호(PA1 · PO1)는 scope에 쓰지 않고 브랜치와 PR 제목에 쓴다
 - **본문:** 필요할 때만, 빈 줄 뒤 `- ` 목록. 설계 근거(문서 장 · ADR)를 적는다
-- **트레일러** (단계 작업에만, eval 집계용)
-  - `Step: PA1` — 단계 ID (Retail-Platform `docs/phase3.md`)
-  - `Agent: codex` / `Agent: claude` — AI가 만든 커밋. **사람이 직접 고친 커밋은 `Agent`를 붙이지 않는다** (eval의 "사람 개입" 수)
+- **작성자:** 커밋은 Claude가 하고, 작성자는 사용자(`채영민 <94206927+yeongminChae@users.noreply.github.com>`)로 한다 (`git commit --author`)
+- **AI 표시:** AI가 만든 커밋은 끝에 `Co-Authored-By: Claude …` 한 줄을 붙인다. 사용자가 직접 짠 커밋에는 붙이지 않는다. `Step` · `Agent` 트레일러는 쓰지 않는다 (2026-12-29 사용자 결정)
 
 ### 커밋 단위
 
@@ -148,7 +146,7 @@ feature/* · fix/* · refactor/* ─PR→ develop ─(마일스톤마다 PR)→ 
 #### 단계 하나 = 브랜치 하나 = PR 하나 (2026-12-24 사용자 결정)
 
 - **브랜치:** 단계를 시작할 때 최신 `develop`에서 하나만 만든다 (예: `feature/po1-skeleton`). 그 단계의 작업은 끝날 때까지 이 브랜치 하나에서 한다
-- **작업:** Codex가 만든 코드도 사람이 직접 짠 코드도 그 브랜치에 커밋으로만 쌓는다. Codex용 브랜치나 PR은 따로 만들지 않는다. 누가 만들었는지는 커밋의 `Agent:` 트레일러로 구분한다 (없으면 사람)
+- **작업:** Codex가 만든 코드도 사람이 직접 짠 코드도 그 브랜치에 커밋으로만 쌓는다. Codex용 브랜치나 PR은 따로 만들지 않는다. AI가 만든 커밋은 `Co-Authored-By` 줄로 구분한다
 - **PR:** 단계가 끝나면 `develop`으로 PR 하나만 올린다. CI 통과 뒤 사용자가 머지하고 브랜치는 지운다
 - **동시 작업:** 사용자가 그 브랜치에서 직접 코딩하는 동안 Claude · Codex는 그 브랜치에 푸시하지 않는다. 사용자가 끝났다고 알린 뒤 최신 상태를 받아 이어간다
 
@@ -169,8 +167,8 @@ feature/* · fix/* · refactor/* ─PR→ develop ─(마일스톤마다 PR)→ 
 | 3 | Claude | Codex 결과 diff를 검증한다: 명세 대조, `./gradlew build`, 숨김 테스트, ArchUnit, 리뷰 |
 | 4 | Claude → 사용자 | 검증 결과를 보고한다: 바뀐 파일, 통과 · 실패, 지적 사항, 판정(수정 필요 / 커밋 가능) |
 | 5a | Claude → Codex | 수정할 것이 있으면 지적을 담아 Codex를 **다시 호출**하고 3으로 (재호출 횟수는 eval에 남김) |
-| 5b | Claude | 수정할 것이 없으면 **사용자 확인 뒤** 커밋 (`Agent: codex`) · 푸시 |
+| 5b | Claude | 수정할 것이 없으면 **사용자 확인 뒤** 커밋 · 푸시 |
 | 6 | 사용자 | PR 생성 · 머지 결정. AI는 머지하지 않는다 |
 
 - AI는 사용자 확인 없이 커밋 · 푸시하지 않는다.
-- Codex 결과를 고치는 것은 Codex 재호출이 원칙이다. 사용자가 직접 고친 커밋은 `Agent` 트레일러 없이 남긴다 (eval의 "사람 개입").
+- Codex 결과를 고치는 것은 Codex 재호출이 원칙이다. 사용자가 직접 고친 커밋에는 `Co-Authored-By` 줄을 붙이지 않는다.

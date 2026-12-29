@@ -17,15 +17,14 @@
 | ArchUnit | <!-- POS만, 위반 수 --> |
 | 리뷰 지적 (버그 / 설계 위반 / 사소) | |
 
-## Codex · 사람 개입
+## Codex
 - Codex 호출 · 재호출: 
-- 사용자가 직접 고친 커밋 (`Agent` 없음): 
 
 ## 명세와 다르게 한 것
 - 없음
 
 ## 확인
-- [ ] 커밋 정책 (`type(scope): 요약`, 한 커밋 한 목적, `Step` · `Agent` 트레일러)
+- [ ] 커밋 정책 (`type(scope): 요약`, 한 커밋 한 목적)
 - [ ] 프로그램 목록 상태 · 커밋 칸 갱신
 - [ ] eval 보고서 `docs/eval/…`
 - [ ] 머지 방식: **Merge commit** (Squash · Rebase 쓰지 않음)
