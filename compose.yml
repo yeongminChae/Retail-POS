@@ -1,0 +1,16 @@
+# 로컬 개발용 PostgreSQL. 실행: docker compose up -d
+services:
+  pos-postgres:
+    image: postgres:17
+    container_name: pos-postgres
+    environment:
+      POSTGRES_DB: pos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - pos-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  pos-postgres-data:

@@ -1,1 +1,3 @@
-rootProject.name = 'pos_project'
+rootProject.name = 'retail-pos'
+
+include 'pos-server'
