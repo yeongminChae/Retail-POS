@@ -3,6 +3,7 @@ package com.toyproject.pos.sale.repository.implement;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.toyproject.pos.common.CartKey;
+import com.toyproject.pos.common.exception.DuplicateTransactionException;
 import com.toyproject.pos.payment.domain.Payment;
 import com.toyproject.pos.sale.domain.Cart;
 import com.toyproject.pos.sale.domain.CartSummary;
@@ -12,6 +13,7 @@ import com.toyproject.pos.sale.persistence.mapping.SaleRowMapper;
 import com.toyproject.pos.sale.persistence.row.*;
 import com.toyproject.pos.sale.repository.interfaces.CheckoutRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -48,7 +50,12 @@ public class CheckoutRepositoryImpl implements CheckoutRepository {
     public Long save(Sale sale) {
         // 1) SALES
         SaleRow saleRow = SaleRow.of(sale);
-        checkoutMapper.insertSale(saleRow);
+        try {
+            checkoutMapper.insertSale(saleRow);
+        } catch (DuplicateKeyException e) {
+            // 사전 조회 후에도 동시 요청이 같은 거래번호를 먼저 저장할 수 있다.
+            throw new DuplicateTransactionException();
+        }
 
         Long saleId = saleRow.getSaleId();
 

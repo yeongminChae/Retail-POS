@@ -30,6 +30,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 
 /**
  * 결제·거래 조회·반품 서비스 — 이 앱의 핵심 업무 흐름 ({@code SaleController}가 호출).
@@ -66,7 +67,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional
     public SaleResDto checkOut(PaymentReqDto paymentReq) {
-        // 이미 결제된 거래번호면 거절. IMMEDIATE 트랜잭션이라 확인과 저장 사이에 다른 POS 가 끼어들 수 없음
+        // 이미 결제된 거래번호면 거절
         // (SALES 의 UNIQUE 제약은 최후 방어선으로 남음)
         if (checkoutRepository.existsTransaction(paymentReq.getKey()))
             throw new DuplicateTransactionException();
@@ -152,7 +153,11 @@ public class CheckoutServiceImpl implements CheckoutService {
     // 결제·반품과 같은 트랜잭션이라 실패하면 함께 롤백됨
     /** 판매의 라인별로 재고를 반영한다. 재고 행이 없는 상품이면 예외(500)로 결제·반품 전체가 롤백된다. */
     private void applyStock(Sale sale) {
-        for (CartLine line : sale.getCartSummary().getLines()) {
+        // 판매 라인 순서는 유지하고 재고 행만 바코드 순으로 잠가 교착을 방지한다.
+        var stockLines = sale.getCartSummary().getLines().stream()
+                .sorted(Comparator.comparing(CartLine::getBarcode))
+                .toList();
+        for (CartLine line : stockLines) {
             if (line.getItemStatus() == ItemStatus.NORMAL || line.getItemStatus() == ItemStatus.REFUNDED)
                 productService.decreaseStock(line.getBarcode(), line.getQty());
         }
