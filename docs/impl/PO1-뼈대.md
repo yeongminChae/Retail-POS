@@ -68,8 +68,9 @@ Retail-POS/
 | `PRODUCT.PRICE REAL` | `NUMERIC` | Java가 `BigDecimal`이라 정확도만 좋아진다 |
 | `PRODUCT.CREATED_AT · UPDATED_AT INTEGER` | `TEXT` | 실제 값이 문자열이라 PostgreSQL에서는 INTEGER로 둘 수 없다 (schema-issues #4) |
 | `PRAGMA` · `IF NOT EXISTS` | 없앰 | Flyway가 한 번만 실행 |
+| `PRODUCT.BRAND_ID · CATEGORY_ID TEXT` | `BIGINT` | 참조하는 `BRAND` · `CATEGORY` 키가 숫자라 TEXT로는 PostgreSQL FK를 만들 수 없다. FK는 그대로 둔다 (2026-12-29 사용자 결정) |
 
-- **schema-issues.md의 나머지 문제(금액 BIGINT · `timestamptz` · enum ↔ CHECK · FK 타입)는 고치지 않는다.** `PRODUCT` 계열은 PO2에서 ERP 사본으로, `SALES` 계열은 PO3 · PO4에서 새 거래 테이블로 바뀌므로 그때 ADR-0016 · P07 규칙으로 새로 만든다.
+- **schema-issues.md의 나머지 문제(금액 BIGINT · `timestamptz` · enum ↔ CHECK, 위 표의 `PRODUCT` 두 컬럼 밖의 FK 타입)는 고치지 않는다.** `PRODUCT` 계열은 PO2에서 ERP 사본으로, `SALES` 계열은 PO3 · PO4에서 새 거래 테이블로 바뀌므로 그때 ADR-0016 · P07 규칙으로 새로 만든다.
 - 레포 밖 운영 SQLite 데이터(상품 등)는 옮기지 않는다. 로컬 실행에 상품이 필요하면 `db/testdata`를 `local` 프로파일에서도 읽게 한다.
 
 ### 2.5 MyBatis · SQL
