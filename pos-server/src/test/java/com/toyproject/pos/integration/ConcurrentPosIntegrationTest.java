@@ -3,7 +3,6 @@ package com.toyproject.pos.integration;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.ArrayList;
@@ -19,18 +18,66 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 점포 1개에 POS 여러 대가 같은 DB 파일에 동시에 쓰는 시나리오.
- *
- * <p>테스트 프로필은 커넥션 풀이 1개라 요청이 모두 직렬화되므로, 이 클래스만 풀을 4개로 늘린다.
- * (별도 Spring 컨텍스트가 뜨면서 시드가 다시 실행되지만, 시드는 맨 앞에서 전체 DELETE 하므로 안전하다.)</p>
+ * 점포 1개에 POS 여러 대가 같은 DB에 동시에 쓰는 시나리오.
  *
  * <p>결제·반품 시나리오는 DB 동시성을 보려는 것이라 장바구니 담기는 출발 전에 순서대로 한다.
  * 담기 자체의 동시성은 {@link #addItems_concurrently_onManyCarts()} 에서 따로 확인한다.</p>
  */
-@TestPropertySource(properties = "spring.datasource.hikari.maximum-pool-size=4")
 class ConcurrentPosIntegrationTest extends PosApiTestSupport {
 
     private static final int ROUNDS = 10;
+
+    @Test
+    @DisplayName("같은 거래번호로 동시에 결제하면 한 건만 저장되고 다른 한 건은 거래 중복으로 거절된다")
+    void sameTransaction_concurrentCheckout() throws Exception {
+        int before = stock("P001");
+        String tranNo = newTranNo();
+        addItem(POS_1, tranNo, CHIPS);
+
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            var responses = checkoutTogether(pool, tranNo, POS_1, tranNo);
+            assertThat(responses).extracting(r -> r.getResponse().getStatus())
+                    .containsExactlyInAnyOrder(200, 409);
+            var rejected = responses.stream().map(MvcResult::getResponse)
+                    .filter(response -> response.getStatus() == 409).findFirst().orElseThrow();
+            assertThat(objectMapper.readTree(rejected.getContentAsByteArray()).path("code").asText())
+                    .isEqualTo("DUPLICATE_TRANSACTION");
+        }
+        assertThat(countSales(POS_1, tranNo)).isEqualTo(1);
+        assertThat(stock("P001")).isEqualTo(before - 1);
+    }
+
+    @Test
+    @DisplayName("두 POS가 반대 순서로 담은 상품을 동시에 결제해도 모두 성공하고 재고가 정확하다")
+    void oppositeOrder_concurrentCheckout() throws Exception {
+        int rounds = 40;
+        int chipsBefore = stock("P001");
+        int cookieBefore = stock("P003");
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            for (int i = 0; i < rounds; i++) {
+                String first = newTranNo();
+                String second = newTranNo();
+                addItem(POS_1, first, CHIPS);
+                addItem(POS_1, first, COOKIE);
+                addItem(POS_2, second, COOKIE);
+                addItem(POS_2, second, CHIPS);
+
+                assertThat(checkoutTogether(pool, first, POS_2, second))
+                        .extracting(r -> r.getResponse().getStatus()).containsExactly(200, 200);
+            }
+        }
+        assertThat(stock("P001")).isEqualTo(chipsBefore - 2 * rounds);
+        assertThat(stock("P003")).isEqualTo(cookieBefore - 2 * rounds);
+    }
+
+    private List<MvcResult> checkoutTogether(ExecutorService pool, String first, String secondPos,
+                                             String second) throws Exception {
+        CountDownLatch start = new CountDownLatch(1);
+        var a = pool.submit(awaiting(start, () -> checkoutCash(POS_1, first, 10000).andReturn()));
+        var b = pool.submit(awaiting(start, () -> checkoutCash(secondPos, second, 10000).andReturn()));
+        start.countDown();
+        return List.of(a.get(30, TimeUnit.SECONDS), b.get(30, TimeUnit.SECONDS));
+    }
 
     @Test
     @DisplayName("POS 01 결제와 POS 02 반품을 동시에 실행해도 모두 성공하고 결제 상세가 올바른 결제에 붙는다")
