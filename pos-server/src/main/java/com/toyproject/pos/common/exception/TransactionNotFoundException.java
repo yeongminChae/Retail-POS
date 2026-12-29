@@ -1,6 +1,6 @@
 package com.toyproject.pos.common.exception;
 
-import com.toyproject.pos.domain.model.cart.CartKey;
+import com.toyproject.pos.common.CartKey;
 
 /**
  * 거래 키로 저장된 판매를 찾지 못함 (조회·반품 원거래) → 404 TRANSACTION_NOT_FOUND.
